@@ -138,5 +138,145 @@
     "distance": 350.0,
     "speed": 15.0,
     "formatted": "[2026-12-03 12:08:23] STATUS: AMAN | Jarak: 350.0 cm | Kecepatan: 15.0 km/h"
+  },
+  {
+    "timestamp": "2026-12-03 12:13:22",
+    "status": "WASPADA",
+    "distance": 200.0,
+    "speed": 5.0,
+    "formatted": "[2026-12-03 12:13:22] STATUS: WASPADA | Jarak: 200.0 cm | Kecepatan: 5.0 km/h"
+  },
+  {
+    "timestamp": "2026-12-03 12:13:22",
+    "status": "BAHAYA",
+    "distance": 120.0,
+    "speed": 8.0,
+    "formatted": "[2026-12-03 12:13:22] STATUS: BAHAYA | Jarak: 120.0 cm | Kecepatan: 8.0 km/h"
+  },
+  {
+    "timestamp": "2026-12-03 12:13:22",
+    "status": "AMAN",
+    "distance": 400.0,
+    "speed": 0.0,
+    "formatted": "[2026-12-03 12:13:22] STATUS: AMAN | Jarak: 400.0 cm | Kecepatan: 0.0 km/h"
+  },
+  {
+    "timestamp": "2026-12-03 12:13:22",
+    "status": "BAHAYA",
+    "distance": 50.0,
+    "speed": 12.0,
+    "formatted": "[2026-12-03 12:13:22] STATUS: BAHAYA | Jarak: 50.0 cm | Kecepatan: 12.0 km/h"
+  },
+  {
+    "timestamp": "2026-12-03 12:13:22",
+    "status": "AMAN",
+    "distance": 350.0,
+    "speed": 15.0,
+    "formatted": "[2026-12-03 12:13:22] STATUS: AMAN | Jarak: 350.0 cm | Kecepatan: 15.0 km/h"
+  },
+  {
+    "timestamp": "2026-12-03 12:13:22",
+    "status": "WASPADA",
+    "distance": 200.0,
+    "speed": 5.0,
+    "formatted": "[2026-12-03 12:13:22] STATUS: WASPADA | Jarak: 200.0 cm | Kecepatan: 5.0 km/h"
+  },
+  {
+    "timestamp": "2026-12-03 12:13:22",
+    "status": "BAHAYA",
+    "distance": 120.0,
+    "speed": 8.0,
+    "formatted": "[2026-12-03 12:13:22] STATUS: BAHAYA | Jarak: 120.0 cm | Kecepatan: 8.0 km/h"
+  },
+  {
+    "timestamp": "2026-12-03 12:13:22",
+    "status": "AMAN",
+    "distance": 400.0,
+    "speed": 0.0,
+    "formatted": "[2026-12-03 12:13:22] STATUS: AMAN | Jarak: 400.0 cm | Kecepatan: 0.0 km/h"
+  },
+  {
+    "timestamp": "2026-12-03 12:13:22",
+    "status": "BAHAYA",
+    "distance": 50.0,
+    "speed": 12.0,
+    "formatted": "[2026-12-03 12:13:22] STATUS: BAHAYA | Jarak: 50.0 cm | Kecepatan: 12.0 km/h"
+  },
+  {
+    "timestamp": "2026-12-03 12:13:22",
+    "status": "AMAN",
+    "distance": 350.0,
+    "speed": 15.0,
+    "formatted": "[2026-12-03 12:13:22] STATUS: AMAN | Jarak: 350.0 cm | Kecepatan: 15.0 km/h"
+  },
+  {
+    "timestamp": "2026-12-03 12:13:22",
+    "status": "WASPADA",
+    "distance": 200.0,
+    "speed": 5.0,
+    "formatted": "[2026-12-03 12:13:22] STATUS: WASPADA | Jarak: 200.0 cm | Kecepatan: 5.0 km/h"
+  },
+  {
+    "timestamp": "2026-12-03 12:13:22",
+    "status": "BAHAYA",
+    "distance": 120.0,
+    "speed": 8.0,
+    "formatted": "[2026-12-03 12:13:22] STATUS: BAHAYA | Jarak: 120.0 cm | Kecepatan: 8.0 km/h"
+  },
+  {
+    "timestamp": "2026-12-03 12:13:22",
+    "status": "AMAN",
+    "distance": 400.0,
+    "speed": 0.0,
+    "formatted": "[2026-12-03 12:13:22] STATUS: AMAN | Jarak: 400.0 cm | Kecepatan: 0.0 km/h"
+  },
+  {
+    "timestamp": "2026-12-03 12:13:22",
+    "status": "BAHAYA",
+    "distance": 50.0,
+    "speed": 12.0,
+    "formatted": "[2026-12-03 12:13:22] STATUS: BAHAYA | Jarak: 50.0 cm | Kecepatan: 12.0 km/h"
+  },
+  {
+    "timestamp": "2026-12-03 12:13:22",
+    "status": "AMAN",
+    "distance": 350.0,
+    "speed": 15.0,
+    "formatted": "[2026-12-03 12:13:22] STATUS: AMAN | Jarak: 350.0 cm | Kecepatan: 15.0 km/h"
+  },
+  {
+    "timestamp": "2026-12-03 12:13:22",
+    "status": "WASPADA",
+    "distance": 200.0,
+    "speed": 5.0,
+    "formatted": "[2026-12-03 12:13:22] STATUS: WASPADA | Jarak: 200.0 cm | Kecepatan: 5.0 km/h"
+  },
+  {
+    "timestamp": "2026-12-03 12:13:22",
+    "status": "BAHAYA",
+    "distance": 120.0,
+    "speed": 8.0,
+    "formatted": "[2026-12-03 12:13:22] STATUS: BAHAYA | Jarak: 120.0 cm | Kecepatan: 8.0 km/h"
+  },
+  {
+    "timestamp": "2026-12-03 12:13:22",
+    "status": "AMAN",
+    "distance": 400.0,
+    "speed": 0.0,
+    "formatted": "[2026-12-03 12:13:22] STATUS: AMAN | Jarak: 400.0 cm | Kecepatan: 0.0 km/h"
+  },
+  {
+    "timestamp": "2026-12-03 12:13:22",
+    "status": "BAHAYA",
+    "distance": 50.0,
+    "speed": 12.0,
+    "formatted": "[2026-12-03 12:13:22] STATUS: BAHAYA | Jarak: 50.0 cm | Kecepatan: 12.0 km/h"
+  },
+  {
+    "timestamp": "2026-12-03 12:13:22",
+    "status": "AMAN",
+    "distance": 350.0,
+    "speed": 15.0,
+    "formatted": "[2026-12-03 12:13:22] STATUS: AMAN | Jarak: 350.0 cm | Kecepatan: 15.0 km/h"
   }
 ]
