@@ -6,10 +6,17 @@ from src.core.speed_adjuster import calculate_dynamic_threshold
 from src.core.alert_logger import AlertLogger
 from src.core.report_generator import generate_trip_report
 
-app = Flask(__name__)
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+ROOT_DIR = os.path.abspath(os.path.join(BASE_DIR, '..', '..'))
+
+# Deteksi otomatis folder templates (cek src/web/templates dulu, lalu root/templates)
+TEMPLATE_DIR = os.path.join(BASE_DIR, 'templates')
+if not os.path.exists(TEMPLATE_DIR):
+    TEMPLATE_DIR = os.path.join(ROOT_DIR, 'templates')
+
+app = Flask(__name__, template_folder=TEMPLATE_DIR)
 
 # Gunakan absolute path agar lokasi file log tidak bergantung pada working directory server
-BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 LOG_FILE_PATH = os.path.join(BASE_DIR, 'alert_logs.json')
 logger = AlertLogger(log_file=LOG_FILE_PATH)
 

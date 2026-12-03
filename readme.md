@@ -7,19 +7,21 @@ Sistem pemantauan jarak dan keselamatan objek belakang truk dengan penyesuaian a
 ## 👤 Informasi Mahasiswa & Proyek
 - **Nama:** Felix Theodore
 - **NIM:** 2510101010
-- **Mata Kuliah:** Rekayasa Perangkat Lunak (Pertemuan 8 - Final MVP)
+- **Mata Kuliah:** Rekayasa Perangkat Lunak (P1 – P12 Modular Architecture)
 - **Repository:** `sensor-belakang-truck`
 
 ---
 
-## 📌 1. Gambaran Umum Proyek (P1 - P7)
+## 📌 1. Gambaran Umum Proyek (P1 - P12)
 
 ### Deskripsi Proyek
-Truk kontainer memiliki area *blind spot* terbesar di bagian belakang. Sistem ini dirancang untuk membantu pengemudi truk mendeteksi keberadaan kendaraan/objek di belakang saat mundur menggunakan sensor ultrasonik serta memberikan peringatan dini berupa indikator LED dan Buzzer.
+Truk kontainer memiliki area *blind spot* terbesar di bagian belakang. Sistem ini dirancang untuk membantu pengemudi truk mendeteksi keberadaan kendaraan/objek di belakang saat mundur menggunakan sensor ultrasonik serta memberikan peringatan dini berupa indikator LED dan Buzzer, dilengkapi dengan dashboard simulasi web berbasis Flask.
 
-### Arsitektur Sistem (Hardware POC vs Software Simulation MVP)
-1. **Modul Hardware POC (P1–P4)**: Berkas `sensor-truck.ino` untuk mikrokontroler Arduino Uno R3 dengan pembacaan sensor ultrasonik HC-SR04 riil dan proteksi *fail-safe* (sensor error = status BAHAYA).
-2. **Modul Software MVP (P5–P8)**: Modul Python berbasis CLI pada direktori `untuk_tugas_P6/` yang mensimulasikan penyesuaian ambang batas bahaya secara dinamis (*Dynamic Danger Threshold*) berbasis kecepatan kendaraan.
+### Arsitektur Sistem (Hardware POC vs Modular Software Architecture P12)
+1. **Modul Hardware POC (`firmware/sensor-truck.ino`)**: Kode C++ untuk mikrokontroler Arduino Uno R3 dengan pembacaan sensor ultrasonik HC-SR04 riil, filter median 5 sampel, dan proteksi *fail-safe*.
+2. **Modul Core Business Logic (`src/core/`)**: Modul Python murni tanpa ketergantungan framework web yang menangani evaluasi jarak (`distance_checker.py`), penyesuaian ambang batas dinamis (`speed_adjuster.py`), kontrol buzzer (`buzzer_controller.py`), pencatatan log (`alert_logger.py`), dan pembuatan laporan (`report_generator.py`).
+3. **Modul Web Presentation & REST API (`src/web/app.py`)**: Server Flask yang menyediakan antarmuka dashboard simulasi (`GET /`) serta endpoint API (`POST /api/simulate`, `POST /api/logs/clear`).
+4. **Modul Automated Testing & CI/CD (`tests/` & `.github/workflows/ci_cd.yml`)**: Suite pengujian otomatis berisi **211 unit & integration tests** (Pytest) serta pemindaian keamanan statis (Bandit).
 
 ### Perangkat Hardware & Komponen
 | Komponen | Jumlah | Fungsi / Deskripsi |
@@ -30,83 +32,122 @@ Truk kontainer memiliki area *blind spot* terbesar di bagian belakang. Sistem in
 | LED Merah, Kuning, Hijau | @1 | Indikator visual status keamanan |
 | Resistor 220Ω & Jumper | Secukupnya | Rangkaian pendukung |
 
-### Aturan Bisnis MVP & Ambang Batas Dinamis
-- **Jarak > 500 cm**: `OUT_OF_RANGE`
-- **Jarak >= 300 cm**: `AMAN` (LED Hijau / Buzzer Silent)
+### Aturan Bisnis & Ambang Batas Dinamis
+- **Jarak > 500 cm**: `OUT_OF_RANGE` (pada mode hardware)
+- **Jarak >= 300 cm**: `AMAN` (LED Hijau / Buzzer Silent `0 Hz`)
 - **Kecepatan <= 5 km/h**: Ambang batas bahaya standar = `100 cm`
-- **Kecepatan > 5 km/h**: Ambang batas bahaya dinamis naik = `150 cm`
+- **Kecepatan > 5 km/h**: Ambang batas bahaya dinamis naik secara proporsional (`calculate_dynamic_threshold`)
 - **Zona Peringatan**:
-  - `Jarak < Dynamic Danger Threshold` $\rightarrow$ **BAHAYA** (LED Merah / Fast Beep)
-  - `Dynamic Danger Threshold <= Jarak < 300 cm` $\rightarrow$ **WASPADA** (LED Kuning / Slow Beep)
+  - `Jarak < Dynamic Danger Threshold` $\rightarrow$ **BAHAYA** (LED Merah / Fast Beep `2000 Hz`)
+  - `Dynamic Danger Threshold <= Jarak < 300 cm` $\rightarrow$ **WASPADA** (LED Kuning / Slow Beep `1000 Hz`)
 
 ---
 
-## 🔐 2. Hasil Uji Security & Catatan Perubahan (P8 - Poin 01)
+## 🏗️ 2. Arsitektur Kode & Struktur Folder (P12 Refactor)
+
+Pada Pertemuan 12, struktur proyek direfaktor dari direktori berbasis pertemuan (`untuk_tugas_P5`, `untuk_tugas_P6`) menjadi **Modular Layered Architecture** dengan prinsip **Separation of Concerns (SoC)**:
+
+```text
+sensor-belakang-truck/
+├── .github/
+│   └── workflows/
+│       └── ci_cd.yml            # Pipeline CI/CD GitHub Actions (Pytest & Bandit)
+├── docs/
+│   ├── ARCHITECTURE.md          # Spesifikasi lengkap P3–P12 & evaluasi P11
+│   └── HowToRun.md              # Panduan instalasi & menjalankan aplikasi
+├── firmware/
+│   └── sensor-truck.ino         # Kode sumber mikrokontroler Arduino Uno (C++)
+├── src/
+│   ├── __init__.py
+│   ├── core/                    # Business logic murni (tanpa ketergantungan Flask)
+│   │   ├── __init__.py
+│   │   ├── alert_logger.py      # Pencatatan & persistensi riwayat simulasi
+│   │   ├── buzzer_controller.py # Kontrol frekuensi bunyi buzzer peringatan
+│   │   ├── distance_checker.py  # Klasifikasi status AMAN / WASPADA / BAHAYA
+│   │   ├── report_generator.py  # Kalkulasi statistik laporan & skor pengemudi
+│   │   └── speed_adjuster.py    # Penyesuaian ambang batas jarak dinamis sesuai kecepatan
+│   └── web/                     # Web server Flask & antarmuka dashboard
+│       ├── __init__.py
+│       ├── app.py               # Routing web & REST API (/api/simulate)
+│       └── templates/
+│           └── index.html       # Tampilan UI dashboard simulasi
+├── tests/                       # Seluruh 211 unit & integration tests (Pytest)
+│   ├── test_alert_logger.py
+│   ├── test_buzzer_controller.py
+│   ├── test_distance_checker.py
+│   ├── test_p11_200ut.py
+│   ├── test_report_generator.py
+│   └── test_speed_adjuster.py
+├── .gitignore                   # Mengecualikan __pycache__, venv, dan alert_logs.json
+├── README.md                    # Dokumentasi utama proyek
+└── requirements.txt             # Daftar dependensi Python
+```
+
+### Alasan Pemilihan Arsitektur Folder Tersebut
+1. **Pemisahan Ekosistem Hardware & Software (`firmware/` vs `src/`):** Memisahkan kode C++ mikrokontroler Arduino dari kode Python sehingga kompilasi perangkat keras tidak bercampur dengan server web.
+2. **Isolasi Business Logic dari Framework Web (`src/core/` vs `src/web/`):** Seluruh rumus perhitungan jarak dan evaluasi bahaya disimpan di `src/core/` tanpa bergantung pada Flask, sehingga logika inti tetap *reusable* dan dapat diuji secara terisolasi.
+3. **Sentralisasi Pengujian & CI/CD (`tests/` & `.github/workflows/`):** Mengumpulkan seluruh **211 unit & integration test** ke satu folder `tests/` mempermudah `pytest` menjalankan seluruh skenario sekaligus dan memfokuskan pemindaian `bandit -r src/` pada kode produksi.
+4. **Kebersihan Repository (`.gitignore` & `docs/`):** Memblokir file sementara (`__pycache__`, `alert_logs.json`) lewat `.gitignore` dan merapikan seluruh dokumentasi teknis ke dalam `docs/`.
+
+---
+
+## 🔐 3. Hasil Uji Security & Evaluasi Pengujian (P8 – P12)
 
 ### Laporan Security Audit (Bandit Static Analyzer)
-Pengujian keamanan berbasis *Static Application Security Testing* (SAST) telah dijalankan menggunakan **Bandit v1.9.4** pada kode produksi Python (`untuk_tugas_P6/`):
-- **Perintah Audit**: `py -m bandit -r untuk_tugas_P6`
-- **High Severity**: 0
-- **Medium Severity**: 0
-- **Low Severity**: 23 (Terbatas pada pemakaian `assert` pada berkas pengujian unit test `test_*.py`, **0 vulnerability** pada berkas kode produksi `main.py`, `distance_checker.py`, dll).
+Pengujian keamanan berbasis *Static Application Security Testing* (SAST) dijalankan menggunakan **Bandit** pada kode produksi Python (`src/`):
+- **Perintah Audit:** `py -m bandit -r src/ -ll`
+- **High Severity:** 0
+- **Medium Severity:** 0 (binding host dikonfigurasi melalui `os.environ.get("HOST", "127.0.0.1")` sehingga bebas dari temuan `B104`)
+- **Low Severity:** 0 pada direktori produksi `src/`
+
+### Dokumentasi Efek Failed Test & Perbaikan dari Evaluasi P11
+Pada pengujian skala besar P11 (211 Unit & Integration Tests), ditemukan beberapa skenario *edge-case* yang awalnya gagal (*failed*) dan telah diperbaiki pada arsitektur P12:
+1. **Input Khusus Float (`NaN` & `Infinity`):** Input string `"nan"` atau `"inf"` lolos konversi `float()` standar. Diperbaiki dengan validasi eksplisit `math.isnan()` dan `math.isinf()` yang mengembalikan `ValueError` / HTTP `400 Bad Request`.
+2. **Batasan Nilai Ekstrem (Out-of-Range):** Nilai negatif atau angka tidak wajar (`speed > 120 km/h`, `distance > 10000 cm`) ditolak secara ketat pada lapisan validasi sebelum perhitungan berjalan.
+3. **Isolasi State Log Antar-Pengujian:** Lokasi `alert_logs.json` diatur menggunakan *absolute path* berbasis `BASE_DIR` serta dibersihkan antar-pengujian agar tidak saling menimpa dan tidak masuk ke tracking Git (`.gitignore`).
 
 ### Catatan Keamanan Kode & Proteksi Edge-Case:
-1. **Strict Type & Range Validation**: Fungsi `evaluate_distance()` menolak string, nilai negatif, tipe data boolean, serta nilai `NaN` / `Infinity` via `ValueError` untuk mencegah *unhandled exception* atau *bypassing logic*.
+1. **Strict Type & Range Validation**: Fungsi `evaluate_distance()` dan endpoint `/api/simulate` menolak string non-numerik, nilai negatif, tipe data boolean, serta nilai `NaN` / `Infinity` via `ValueError` / HTTP `400`.
 2. **Sanitasi Log**: Modul `alert_logger.py` hanya mencatat data numerik jarak/kecepatan dan timestamp tanpa menyimpan *file path* internal atau data sensitif.
 3. **No Hardcoded Secrets**: Bebas dari penulisan *API Key*, token, atau *credential* di dalam berkas kode.
 
 ---
 
-## 🚀 3. Panduan Fresh Clone, Build, & Execution (P8 - Poin 02 & 04)
+## 🚀 4. Panduan Fresh Clone, Build, & Execution (P12)
 
 Panduan pengujian dari nol (*fresh clone*) untuk penguji / asisten laboratorium:
 
 ### Langkah 1: Clone Repositori
 ```bash
-git clone [https://github.com/felixtheodore/sensor-belakang-truck.git](https://github.com/felixtheodore/sensor-belakang-truck.git)
-cd sensor-belakang-truck
+git clone https://github.com/felixtheodore/sensor-belakang-truck..git
+cd sensor-belakang-truck.
 ```
 
-### Langkah 2: Instalasi Dependensi Pengujian
+### Langkah 2: Instalasi Dependensi Aplikasi & Pengujian
 Dibutuhkan Python 3.10 atau versi yang lebih baru:
 ```bash
+py -m pip install -r requirements.txt
 py -m pip install pytest bandit
 ```
 
-### Langkah 3: Jalankan Automated Unit Testing (10 Passed 100%)
-*Catatan: Jalankan pengujian di dalam direktori `untuk_tugas_P6` untuk mengisolasi pengujian dari modul versi sebelumnya.*
+### Langkah 3: Jalankan Automated Unit & Integration Testing (211 Passed 100%)
 ```bash
-cd untuk_tugas_P6
-py -m pytest
+py -m pytest tests/ -v
 ```
 
-### Langkah 4: Jalankan Aplikasi Utama (MVP Simulation)
+### Langkah 4: Jalankan Security Audit
 ```bash
-py main.py
+py -m bandit -r src/ -ll
 ```
+
+### Langkah 5: Jalankan Aplikasi Utama (Web Dashboard Simulation)
+```bash
+py -m src.web.app
+```
+Buka browser dan akses alamat lokal: `[http://127.0.0.1:5000](http://127.0.0.1:5000)`
 
 ---
 
-## 📹 4. Tautan Video Demo & Dokumentasi Pendukung
+## 📹 5. Tautan Video Demo & Dokumentasi Pendukung
 
-- 📹 **Link Video Demo Google Drive**: [Tonton Video Demo MVP (Google Drive)](https://drive.google.com/file/d/1McnlSCyoNakEchc0a6Rgw_n8VTADnFGz/view?usp=sharing)
-- 📖 **Panduan Teknis & Akses Demo**: [`untuk_tugas_P6/HowToRun.md`](https://github.com/felixtheodore/sensor-belakang-truck./blob/master/untuk_tugas_P6/HowToRun.md)
-- 📋 **MVP Checklist Status**: [`untuk_tugas_P6/checklist_mvp.md`](https://github.com/felixtheodore/sensor-belakang-truck./blob/master/untuk_tugas_P6/checklist_mvp.md)
-
----
-
-## 🛡️ 5. Contoh Log Aman, Error Handling, & Remediasi (P8 - Poin 03)
-
-| Kategori | Contoh Output / Log Terminal | Penyebab Utama | Tindakan Perbaikan (Remediation) |
-| :--- | :--- | :--- | :--- |
-| **Normal Log** | `[CONFIG] Kecepatan: 8.0 km/h \| Ambang Bahaya Dinamis: 150.0 cm` | - | Log aman, hanya menampilkan variabel fungsional tanpa informasi sensitif. |
-| **Input Invalid (String/NaN)** | `Input 'abc' -> BERHASIL DITOLAK (Handled via Exception)` | Pengguna memasukkan karakter non-angka, boolean, atau NaN saat input. | Ditangkap oleh `try-except ValueError`, dialihkan ke kecepatan default `8.0 km/h` tanpa membuat aplikasi *crash*. |
-| **Input Invalid (Negatif)**| `Input '-10' -> BERHASIL DITOLAK (Handled via Exception)` | Nilai jarak bernilai < 0. | Divalidasi langsung oleh `distance_checker.py` dengan melempar `ValueError("Jarak tidak boleh negatif")`. |
-| **Data Log Kosong** | `Rating Driver : EXCELLENT (NO DATA)` | Sistem dipanggil membuat rekap laporan saat riwayat kejadian masih kosong. | `report_generator.py` menangani kondisi array kosong dan mengembalikan skor default 100 secara aman. |
-
-## Live Deployment
-Aplikasi web dapat diakses secara publik melalui tautan berikut:
-- **Live URL:** https://felixtheodore.pythonanywhere.com/
-
-## Screenshot Aplikasi
-*(hasil drag & drop gambar screenshot lu di sini)*
+- 📹 **Link Video Demo Google Drive**: [Tonton Video Demo MVP (
