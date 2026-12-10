@@ -29,8 +29,8 @@ jobs:
         run: |
           bandit -r src/ -ll
 
-      - name: Run 211 Unit & Integration Tests (Pytest)
-        env:
+[      - name: Run 211 Unit & Integration Tests (Pytest)
+]        env:
           PYTHONPATH: .
         run: |
           pytest tests/ -v
